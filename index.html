@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>世界遺産検定 仕分けトレーニング</title>
+<style>
+:root{
+  --bg:#f7f6f2;--card:#fff;--text:#222;--sub:#666;--line:#d9d6cc;
+  --accent:#185fa5;--accent-bg:#e6f1fb;
+  --ok:#27500a;--ok-bg:#eaf3de;--ng:#791f1f;--ng-bg:#fceBEB;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1c1c1a;--card:#2a2a27;--text:#eee;--sub:#aaa;--line:#444;
+  --accent:#85b7eb;--accent-bg:#0c447c;--ok:#c0dd97;--ok-bg:#27500a;--ng:#f7c1c1;--ng-bg:#791f1f;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.6;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 150px}
+h1{font-size:20px;margin:8px 0 4px}
+.lead{color:var(--sub);font-size:14px;margin:0 0 16px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+button:active{transform:scale(.98)}
+.menu button{display:block;width:100%;text-align:left;margin-bottom:10px;padding:14px}
+.menu b{display:block;font-size:16px}
+.menu span{font-size:13px;color:var(--sub)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.top h2{font-size:17px;margin:0}
+.sec{margin:12px 0;border:1.5px dashed var(--line);border-radius:12px;padding:8px;min-height:64px}
+.sec.over{border-color:var(--accent);background:var(--accent-bg)}
+.sec h3{font-size:13px;margin:0 0 6px;color:var(--sub);font-weight:600}
+.sec.bucket h3{color:var(--accent);font-size:15px}
+.sec.bucket{border-style:solid;border-color:var(--accent)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:15px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.item.sel{outline:3px solid var(--accent);background:var(--accent-bg)}
+.item.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.item.ng{background:var(--ng-bg);color:var(--ng);border-color:var(--ng)}
+.item small{display:block;font-size:12px;margin-top:2px}
+.empty{font-size:12px;color:var(--sub);padding:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(0,0,0,.08)}
+.bar .in{max-width:720px;margin:0 auto}
+.hint{font-size:12px;color:var(--sub);margin:0 0 6px;min-height:18px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{flex:1 1 30%;padding:10px 6px;font-size:14px}
+.btns button.go{flex:1 1 100%;background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.btns button.back{flex:1 1 100%;font-size:13px}
+.err{color:var(--ng);font-size:13px;margin:0 0 6px}
+.score{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;text-align:center}
+.score b{font-size:26px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const B={
+  treaty:"世界遺産条約",
+  guide:"作業指針",
+  party:"世界遺産条約締約国会議",
+  comm:"世界遺産委員会",
+  bureau:"ビューロー会議"
+};
+const ITEMS=[
+ ["文化遺産や自然遺産の定義","treaty"],
+ ["世界遺産リストと危機遺産リストの作成","treaty"],
+ ["世界遺産委員会や世界遺産基金の設立","treaty"],
+ ["遺産保護のための国内機関の設置や立法・行政措置の行使、国際的援助","treaty"],
+ ["「顕著な普遍的価値」の定義","guide"],
+ ["登録基準、真正性や完全性の定義","guide"],
+ ["世界遺産への推薦・登録の手順やスケジュール","guide"],
+ ["世界遺産基金に基づく国際援助や保全状況の報告などの手続き","guide"],
+ ["世界遺産委員会諮問機関や関連機関、関連条約といった世界遺産条約履行上の関連事項","guide"],
+ ["世界遺産エンブレムの使用規定","guide"],
+ ["世界遺産基金への分担金の決定","party"],
+ ["世界遺産委員会委員国の選定","party"],
+ ["世界遺産委員会から世界遺産条約締約国会議とUNESCO総会に対して提出された活動報告書を受理","party"],
+ ["世界遺産への登録推薦書が提出された遺産の審議","comm"],
+ ["危機遺産リストへの遺産記載や解除の決定","comm"],
+ ["世界遺産リスト記載遺産の保全状況のモニタリング及び報告書を通した調査","comm"],
+ ["世界遺産基金の使途の決定","comm"],
+ ["作業指針の改定及び採択","comm"],
+ ["国際的援助の要請の審査","comm"],
+ ["世界遺産委員会の進行や作業日程の決定","bureau"]
+].map((x,i)=>({id:i,text:x[0],ans:x[1]}));
+
+const MODES={
+  A:{title:"定めているもの",desc:"条約か、作業指針か",buckets:["treaty","guide"],labels:{treaty:"世界遺産条約",guide:"作業指針（条約履行のための）"}},
+  B:{title:"決定するもの",desc:"締約国会議か、委員会か、ビューロー会議か",buckets:["party","comm","bureau"],labels:{}},
+  C:{title:"全部まぜ",desc:"5つに仕分け",buckets:["treaty","guide","party","comm","bureau"],labels:{}}
+};
+
+let S=null;
+const app=document.getElementById("app");
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function label(k){return (S&&MODES[S.mode].labels[k])||B[k];}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+
+function start(mode){
+  const m=MODES[mode];
+  const items=shuffle(ITEMS.filter(i=>m.buckets.includes(i.ans)));
+  S={mode,items,place:{},sel:null,answered:false,err:false,order:shuffle(m.buckets)};
+  items.forEach(i=>S.place[i.id]=null);
+  render();window.scrollTo(0,0);
+}
+
+function menu(){
+  S=null;app.textContent="";
+  app.append(el("h1",null,"世界遺産検定 仕分けトレーニング"),el("p","lead","「この内容は、どこで定めている・決定している？」を整理します。"));
+  const box=el("div","menu");
+  ["A","B","C"].forEach(k=>{
+    const b=el("button");
+    b.append(el("b",null,MODES[k].title),el("span",null,MODES[k].desc));
+    b.onclick=()=>start(k);box.append(b);
+  });
+  app.append(box);
+  const bar=document.querySelector(".bar");if(bar)bar.remove();
+}
+
+function place(id,key){
+  if(S.answered)return;
+  S.place[id]=key;S.sel=null;S.err=false;render();
+}
+
+function makeItem(it){
+  const d=el("div","item",it.text);
+  d.draggable=!S.answered;
+  if(S.sel===it.id)d.classList.add("sel");
+  if(S.answered){
+    const ok=S.place[it.id]===it.ans;
+    d.classList.add(ok?"ok":"ng");
+    d.prepend(document.createTextNode(ok?"○ ":"× "));
+    if(!ok)d.append(el("small",null,"正解：「"+label(it.ans)+"」"));
+  }
+  d.onclick=()=>{if(S.answered)return;S.sel=(S.sel===it.id)?null:it.id;S.err=false;render();};
+  d.ondragstart=e=>{e.dataTransfer.setData("text/plain",String(it.id));S.sel=it.id;};
+  return d;
+}
+
+function makeSec(key,title,cls){
+  const s=el("div","sec "+(cls||""));
+  s.append(el("h3",null,title));
+  s.ondragover=e=>{e.preventDefault();s.classList.add("over");};
+  s.ondragleave=()=>s.classList.remove("over");
+  s.ondrop=e=>{e.preventDefault();s.classList.remove("over");const id=Number(e.dataTransfer.getData("text/plain"));if(!isNaN(id))place(id,key);};
+  return s;
+}
+
+function render(){
+  if(!S)return menu();
+  const m=MODES[S.mode];
+  app.textContent="";
+  const top=el("div","top");
+  top.append(el("h2",null,m.title));
+  const home=el("button",null,"メニューへ");home.onclick=menu;top.append(home);
+  app.append(top);
+
+  if(S.answered){
+    const ok=S.items.filter(i=>S.place[i.id]===i.ans).length;
+    const sc=el("div","score");
+    sc.append(el("b",null,ok+" / "+S.items.length),el("div",null,ok===S.items.length?"全問正解です":"×の項目は正解を確認しましょう"));
+    app.append(sc);
+  }
+
+  const pool=makeSec(null,"未仕分け","");
+  const un=S.items.filter(i=>S.place[i.id]===null);
+  un.forEach(i=>pool.append(makeItem(i)));
+  if(!un.length)pool.append(el("div","empty",S.answered?"（なし）":"すべて仕分け済みです"));
+  app.append(pool);
+
+  S.order.forEach(k=>{
+    const sec=makeSec(k,label(k),"bucket");
+    S.items.filter(i=>S.place[i.id]===k).forEach(i=>sec.append(makeItem(i)));
+    app.append(sec);
+  });
+
+  let bar=document.querySelector(".bar");if(bar)bar.remove();
+  bar=el("div","bar");const inn=el("div","in");
+  if(S.answered){
+    const b=el("div","btns");
+    const again=el("button","go","もう一度（並びを入れ替える）");again.onclick=()=>start(S.mode);
+    b.append(again);inn.append(b);
+  }else{
+    if(S.err)inn.append(el("p","err","未仕分けの項目があります。すべて仕分けてから回答してください。"));
+    inn.append(el("p","hint",S.sel===null?"項目をタップして選び、振り分け先をタップ（PCはドラッグ＆ドロップも可）":"振り分け先をタップ"));
+    const b=el("div","btns");
+    S.order.forEach(k=>{
+      const x=el("button",null,label(k));
+      x.onclick=()=>{if(S.sel===null){S.err=false;render();document.querySelector(".hint").textContent="先に項目をタップして選んでください";return;}place(S.sel,k);};
+      b.append(x);
+    });
+    if(S.sel!==null&&S.place[S.sel]!==null){
+      const r=el("button","back","未仕分けに戻す");r.onclick=()=>place(S.sel,null);b.append(r);
+    }
+    const go=el("button","go","回答");
+    go.onclick=()=>{
+      if(S.items.some(i=>S.place[i.id]===null)){S.err=true;render();return;}
+      S.answered=true;S.sel=null;S.err=false;render();window.scrollTo(0,0);
+    };
+    b.append(go);inn.append(b);
+  }
+  bar.append(inn);document.body.append(bar);
+}
+menu();
+</script>
+</body>
+</html>
